@@ -1,0 +1,8 @@
+,S&P 500,long-only,long-short,130/30
+annual return,0.1526,0.2828,0.2032,0.2206
+annual volatility,0.1263,0.1439,0.2151,0.1585
+Sharpe (rf=0),1.1909,1.8173,0.9684,1.3437
+tracking error,0.0,0.0874,0.1533,0.1041
+information ratio,,1.2723,0.3775,0.6012
+max drawdown,-0.0781,-0.085,-0.199,-0.1216
+final value of $1,1.3286,1.6456,1.4477,1.4898

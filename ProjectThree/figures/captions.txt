@@ -1,0 +1,30 @@
+Figure 1 (fig01_betas.png): In-sample beta of each stock, from regressing its monthly returns on the S&P 500 over the first 36 months. The gray line marks beta = 1, the target for every portfolio.
+
+Figure 2 (fig02_alphas.png): Expected return (alpha) for each stock from 12-month momentum, annualized by multiplying the monthly value by 12. These are the inputs the optimizer tries to capture.
+
+Figure 3 (fig03_correlation.png): Correlation of monthly returns over the in-sample period, with stocks grouped by sector (energy, technology and internet, health care, real estate, finance, industrials). Blocks along the diagonal show that stocks move most closely with their own sector.
+
+Figure 4 (fig04_frontier.png): In-sample tradeoff between expected return and volatility as riskAversion moves from 1 to 200. Lower riskAversion gives riskier portfolios with higher expected return; the dots mark the value used in the backtests (20).
+
+Figure 5 (fig05_exposure_vs_risk_aversion.png): Gross exposure (sum of absolute weights) of each model's in-sample portfolio as riskAversion changes. A gross exposure of 1 means no short selling; higher values mean more leverage.
+
+Figure 6 (fig06_weights_static.png): Weights chosen by each model from the in-sample estimates and held for the out-of-sample period. Stocks are grouped by sector; bars to the left of zero are short positions.
+
+Figure 7 (fig07_sector_weights.png): Net weight (longs minus shorts) in each sector for each model, static backtest.
+
+Figure 8 (fig08_value_static.png): Value of $1 invested at the start of the out-of-sample period in each portfolio and in the S&P 500, using the weights estimated once from the in-sample data.
+
+Figure 9 (fig09_value_rolling.png): Value of $1 when the estimates and weights are refreshed every quarter using the most recent 36 months of data.
+
+Figure 10 (fig10_relative_value.png): Each portfolio's value divided by the S&P 500's value, minus 1. Above zero means the portfolio is ahead of the S&P 500 since the start of the out-of-sample period.
+
+Figure 11 (fig11_drawdowns.png): Drawdown of each portfolio and of the S&P 500: the percentage below its highest value so far.
+
+Figure 12 (fig12_realized_beta.png): Monthly out-of-sample returns of each static portfolio against the S&P 500. The colored line is the fitted regression, whose slope is the realized beta; the gray line has slope 1, the target.
+
+Figure 13 (fig13_predicted_vs_realized.png): Annual return and volatility each static portfolio was expected to have, from the in-sample alpha and covariance estimates, next to what it actually earned out-of-sample.
+
+Figure 14 (fig14_rolling_weights.png): Weight in each stock at every quarterly rebalance of the rolling backtest. Blue cells are long positions, red cells are short positions, and gray means no position.
+
+Figure 15 (fig15_turnover.png): Turnover at each quarterly rebalance of the rolling backtest: the sum of the absolute changes in weights. 100% means positions equal to the whole portfolio were traded.
+

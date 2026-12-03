@@ -1,3 +1,14 @@
+"""
+Report figures for the active portfolio management project.
+
+Put this file in the same folder as ActivePortfolioManagement.py, StockHistory.csv and
+SP500.csv, then run:
+    python3 makeFigures.py
+
+It reuses the data, settings and functions in ActivePortfolioManagement.py, so the
+riskAversion, caps and alpha you chose there are exactly what gets plotted. Every figure,
+the summary tables and a list of suggested captions are saved into a folder called "figures".
+"""
 import os
 import textwrap
 import numpy as np
@@ -26,7 +37,7 @@ for sectorName, names in {
     "Health care": "UNH JNJ LLY ABBV TMO",
     "Real estate": "PLD AMT EQIX SPG PSA",
     "Finance": "JPM BAC GS BLK PGR",
-    "Industrials": "RTX LMT BA",
+    "Industrials": "RTX LMT BA HON",
 }.items():
     for t in names.split():
         sectorOf[t] = sectorName
@@ -87,9 +98,9 @@ def percentText(value, _=None):
     return "0%" if abs(value) < 1e-12 else f"{value * 100:g}%".replace("-", "\u2212")
 
 
-def percentAxis(ax, axis="y"):
+def percentAxis(ax, axis="y", nbins=7):
     target = ax.yaxis if axis == "y" else ax.xaxis
-    target.set_major_locator(MaxNLocator(nbins=7, steps=[1, 2, 5, 10]))  # clean steps: 5%, 10%, ...
+    target.set_major_locator(MaxNLocator(nbins=nbins, steps=[1, 2, 5, 10]))  # clean steps: 5%, 10%, ...
     target.set_major_formatter(FuncFormatter(percentText))
 
 
@@ -166,7 +177,7 @@ for m in models:
 def stockBars(values, name, title, ylabel, caption, percent=False, reference=None, referenceText=""):
     order = values.sort_values(ascending=False).index
     xs = np.arange(len(order))
-    fig, ax = plt.subplots(figsize=(7.5, 3.6), layout="constrained")
+    fig, ax = plt.subplots(figsize=(7.5, 3.2), layout="constrained")
     style(ax)
     ax.bar(xs, values[order], width=0.55, color=[sectorColor[sector[t]] for t in order], linewidth=0)
     ax.axhline(0, color=axisInk, linewidth=0.8)
@@ -234,7 +245,7 @@ apm.riskAversion = chosenRisk
 sensitivity = pd.DataFrame(rows)
 sensitivity.round(4).to_csv(os.path.join(outFolder, "risk_aversion_sensitivity.csv"), index=False)
 
-fig, ax = plt.subplots(figsize=(7.5, 4.0), layout="constrained")
+fig, ax = plt.subplots(figsize=(7.5, 3.4), layout="constrained")
 style(ax, grid="both")
 for m in models:
     s = sensitivity[sensitivity.model == m].sort_values("riskAversion")
@@ -278,7 +289,7 @@ save(fig, "fig05_exposure_vs_risk_aversion.png",
 
 ## FIGURE 6: STATIC WEIGHTS
 limit = max(weights.abs().max().max(), 0.01) * 1.1
-fig, axes = plt.subplots(1, 3, figsize=(7.5, 7.6), sharey=True, layout="constrained")
+fig, axes = plt.subplots(1, 3, figsize=(7.5, 5.4), sharey=True, layout="constrained")
 ys = np.arange(len(byGroup))
 for ax, m in zip(axes, models):
     style(ax, grid="x")
@@ -288,8 +299,8 @@ for ax, m in zip(axes, models):
         ax.axhline(edge - 0.5, color=axisInk, linewidth=0.6)
     ax.set_title(m)
     ax.set_xlim(-limit if weights.min().min() < 0 else 0, limit)
-    percentAxis(ax, "x")
-axes[0].set_yticks(ys, byGroup, fontsize=7)
+    percentAxis(ax, "x", nbins=4)
+axes[0].set_yticks(ys, byGroup, fontsize=6.5)
 axes[0].invert_yaxis()
 heading(fig, "Portfolio weights, static backtest")
 save(fig, "fig06_weights_static.png",
@@ -316,7 +327,7 @@ save(fig, "fig07_sector_weights.png",
 
 ## FIGURE 8 AND 9: VALUE OF $1
 def valueFigure(outs, name, title, caption):
-    fig, ax = plt.subplots(figsize=(7.5, 3.8), layout="constrained")
+    fig, ax = plt.subplots(figsize=(7.5, 3.3), layout="constrained")
     style(ax)
     paths = [(benchName, valuePath(benchOut), ink)] + [(m, valuePath(outs[m]), modelColor[m]) for m in models]
     for label, v, color in paths:
@@ -350,7 +361,7 @@ valueFigure(rollingOut, "fig09_value_rolling.png",
 
 ## FIGURE 10 AND 11: RELATIVE VALUE AND DRAWDOWNS (static and rolling side by side)
 def twoPanel(name, title, caption, compute, ylabel, zeroLine=True, includeBench=False):
-    fig, axes = plt.subplots(1, 2, figsize=(7.5, 3.6), sharey=True, layout="constrained")
+    fig, axes = plt.subplots(1, 2, figsize=(7.5, 3.0), sharey=True, layout="constrained")
     for ax, (panel, outs) in zip(axes, [("Static weights", staticOut), ("Rolling, rebalanced quarterly", rollingOut)]):
         style(ax)
         if includeBench:
@@ -393,8 +404,8 @@ for ax, m in zip(axes, models):
     ax.set_xlim(-span, span)
     ax.set_ylim(-span, span)
     ax.set_aspect("equal")
-    percentAxis(ax)
-    percentAxis(ax, "x")
+    percentAxis(ax, nbins=4)
+    percentAxis(ax, "x", nbins=4)
 axes[1].set_xlabel("S&P 500 monthly return (out-of-sample)")
 axes[0].set_ylabel("Portfolio monthly return")
 heading(fig, "Did beta = 1 hold out-of-sample? (static weights)")
@@ -405,7 +416,7 @@ save(fig, "fig12_realized_beta.png",
 ## FIGURE 13: PREDICTED VS REALIZED (static)
 predicted = {m: (12 * alpha @ weights[m].values, np.sqrt(weights[m].values @ V @ weights[m].values * 12)) for m in models}
 realized = {m: (12 * staticOut[m].mean(), staticOut[m].std() * np.sqrt(12)) for m in models}
-fig, axes = plt.subplots(1, 2, figsize=(7.5, 3.4), layout="constrained")
+fig, axes = plt.subplots(1, 2, figsize=(7.5, 2.7), layout="constrained")
 xs = np.arange(len(models))
 for k, (ax, panel) in enumerate(zip(axes, ["Annual return (monthly average \u00d7 12)", "Annual volatility"])):
     style(ax)
